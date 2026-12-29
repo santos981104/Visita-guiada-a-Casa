@@ -7,6 +7,10 @@ Uma casa junto ao campus da UA, em Santiago, vista ao longo do dia. Para cada ma
 
 ![A sala, com os métodos recomendados](imagens/sala.jpg)
 
+## Vídeo
+
+[`video/Visita_guiada_a_Casa.mp4`](video/Visita_guiada_a_Casa.mp4) (5:45, sem som, 90 MB) percorre a casa e mostra, em cada divisão, um método com o código, a equação e o efeito na imagem. Se o GitHub não o mostrar na página, é preciso descarregá-lo.
+
 ## Abrir
 
 Há duas maneiras, no Chrome, no Edge ou no Firefox. Não é preciso instalar nada nem ter internet.
@@ -113,6 +117,7 @@ motor/            o que põe a imagem no ecrã
 interface/        ajuda, menu dos métodos, painel e código do objeto
 documentos/       explicações mais longas
 imagens/          logótipo e capturas
+video/            o vídeo da visita
 ```
 
 Para perceber o código, a ordem mais fácil é `matematica/matrizes.js`, `geometria/malhas.js`, `geometria/casa.js`, um ficheiro de `metodos/`, `motor/shaders.js` e `motor/desenhar.js`. Há um guia em [documentos/codigo.md](documentos/codigo.md).
