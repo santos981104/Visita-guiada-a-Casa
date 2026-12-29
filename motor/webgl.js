@@ -177,16 +177,16 @@ function criarAlvoDaCena(largura, altura) {
 }
 
 // Framebuffer só com profundidade, para os mapas de sombras
-function criarMapaDeSombras(lado) {
+function criarMapaDeSombras(largura, altura) {
   const textura = gl.createTexture(),
     fbo = gl.createFramebuffer();
   gl.bindTexture(gl.TEXTURE_2D, textura);
-  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, lado, lado);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, largura, altura);
   for (const f of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, f, gl.NEAREST);
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, textura, 0);
   gl.drawBuffers([gl.NONE]);
-  return { fbo, textura, largura: lado, altura: lado };
+  return { fbo, textura, largura, altura };
 }
 
 function apagarAlvo(a) {

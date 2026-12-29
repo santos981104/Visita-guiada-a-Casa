@@ -41,6 +41,14 @@ function novoGato() {
   };
 }
 
+// Onde começa e acaba o corpo, no chão: serve para a sombra de contacto
+function pontasDoGato({ x, y, direcao, sentado }) {
+  const a = 0.16 * (1 - 0.6 * sentado),
+    c = Math.cos(direcao * RAD),
+    s = Math.sin(direcao * RAD);
+  return [x - a * c, y - a * s, x + a * c, y + a * s];
+}
+
 // Propagação em largura (como o flood fill da aula 11): espalha-se a partir do gato, célula a célula,
 // e cada uma guarda de onde veio. Seguindo para trás a partir do destino tem-se o caminho mais curto.
 function caminhoAte(g, destino) {

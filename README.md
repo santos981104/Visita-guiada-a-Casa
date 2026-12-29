@@ -42,7 +42,7 @@ Os objetos leves pousam onde o rato estiver: em cima de uma mesa, numa prateleir
 
 Os estores, no painel, podem ser automáticos (descem quando batem no vidro mais de 25 000 lux) ou à mão, todos ou um de cada vez. "Arrumar tudo" volta a pôr as coisas no sítio, incluindo o que se partiu.
 
-No painel da direita estão também o dia do ano, as luzes, as nuvens, a exposição e o gato, que passeia ao acaso pela casa e se senta onde houver sol no chão.
+No painel da direita estão também o dia do ano, as luzes, as nuvens, a exposição e o gato, que passeia ao acaso pela casa e se senta onde houver sol no chão. À noite faz sombra com cada candeeiro da divisão.
 
 ## Métodos
 
@@ -133,7 +133,7 @@ Nenhuma. Os shaders são GLSL e o resto é JavaScript com as funções do WebGL 
 ## Simplificações
 
 * A lua está sempre cheia e do lado oposto ao sol.
-* Os candeeiros de teto fazem sombra. Os de mesa, de pé e os focos iluminam sem sombra.
+* Todos os candeeiros fazem sombra. Com flat e Gouraud, em que a luz se calcula nos vértices, só o de teto.
 * A luz que se reflete nas paredes é uma média por divisão.
 * Num espelho não se vê a imagem de outro espelho, e dentro de um reflexo de Fresnel não se veem outros reflexos.
 * O reflexo de Fresnel mostra a divisão vista do meio dela, por isso não fica exatamente no sítio certo. O gato não aparece.

@@ -125,7 +125,14 @@ function estore(p, v) {
     L = v.l / 2 - 0.02;
   const malha =
     p.eixo === 'x' ? caixa(-L, L, d - 0.01, d + 0.01, v.z0 - v.z1, 0) : caixa(d - 0.01, d + 0.01, -L, L, v.z0 - v.z1, 0);
-  return [peca(malha, 'estore', null)];
+  // a face de dentro só recebe a luz da divisão; as outras estão na rua
+  const T = 3 * TAMANHO_VERTICE,
+    e = p.eixo === 'x' ? 1 : 0,
+    sala = p.eixo === 'x' ? salaEm(v.c, p.em - fora * 0.3) : salaEm(p.em - fora * 0.3, v.c);
+  const dentro = [],
+    rua = [];
+  for (let i = 0; i < malha.length; i += T) (malha[i + 3 + e] * fora < -0.5 ? dentro : rua).push(...malha.slice(i, i + T));
+  return [peca(dentro, 'estore', sala), peca(rua, 'estore', null)];
 }
 function matrizEstore(p, v, descida) {
   const T = p.eixo === 'x' ? translacao(v.c, p.em, v.z1) : translacao(p.em, v.c, v.z1);
@@ -134,7 +141,9 @@ function matrizEstore(p, v, descida) {
 
 function chao(sala) {
   const [x0, x1, y0, y1] = sala.ret;
-  return [peca(face([x0 - 0.06, y0 - 0.06, 0], [x1 - x0 + 0.12, 0, 0], [0, y1 - y0 + 0.12, 0]), sala.chao, sala.id)];
+  // vai até meio das paredes; nas de fora, até ao caixilho da janela
+  const [a, b, c, d] = [x0, x1, y0, y1].map((v, i) => v + (i % 2 ? 1 : -1) * (Math.abs(v) > (i < 2 ? 8.3 : 6.3) ? 0.15 : 0.06));
+  return [peca(face([a, c, 0], [b - a, 0, 0], [0, d - c, 0]), sala.chao, sala.id)];
 }
 function teto(sala) {
   const [x0, x1, y0, y1] = sala.ret;

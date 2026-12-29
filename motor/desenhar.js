@@ -1,5 +1,5 @@
 // Desenha a casa. Em cada imagem:
-//   1. mapa de sombras do sol (só se alguma coisa mudou)
+//   1. mapas de sombras do sol e dos candeeiros (só se alguma coisa mudou)
 //   2. mapas de cubo dos reflexos (só se alguma coisa mudou)
 //   3. cena em HDR
 //   4. bloom e luz média
@@ -20,7 +20,7 @@ const estado = {
   selecionado: null,
 };
 
-const cena = { objetos: [], texturas: {}, programas: {}, alvos: {}, mapasTeto: {}, cubos: {}, mudou: true };
+const cena = { objetos: [], texturas: {}, programas: {}, alvos: {}, mapasLuzes: {}, cubos: {}, mudou: true };
 
 // cópia dos dados, para desfazer ao recomeçar o que se mudou à mão
 const INICIAIS = JSON.parse(JSON.stringify({ MATERIAIS, MOVEIS, CANDEEIROS }));
@@ -33,7 +33,7 @@ function reporDados() {
 }
 
 const LADO_MAPA_SOL = 2048,
-  LADO_MAPA_TETO = 1024;
+  LADO_MAPA_LUZ = 1024;
 
 // '#rrggbb' para RGB linear (os ecrãs usam sRGB; a conta da luz não)
 const corLinear = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
@@ -78,10 +78,9 @@ function prepararCena() {
   if (e.ambiente === 'oclusao') cena.ao = criarMapaDeOclusao(cena.objetos);
   prepararLuzes();
   if (e.sombras !== 'sem') {
-    cena.mapaSol = criarMapaDeSombras(LADO_MAPA_SOL);
+    cena.mapaSol = criarMapaDeSombras(LADO_MAPA_SOL, LADO_MAPA_SOL);
     for (const s of SALAS) {
-      cena.mapasTeto[s.id] = criarMapaDeSombras(LADO_MAPA_TETO);
-      desenharMapaDoTeto(s);
+      desenharMapaDasLuzes(s);
     }
   }
   prepararReflexos();
@@ -121,7 +120,7 @@ function limparCena() {
     cena.umPonto,
     ...Object.values(cena.cubos),
     ...Object.values(cena.alvos),
-    ...Object.values(cena.mapasTeto),
+    ...Object.values(cena.mapasLuzes),
   ])
     apagarAlvo(a);
   Object.assign(cena, {
@@ -130,21 +129,20 @@ function limparCena() {
     programas: {},
     passos: [],
     alvos: {},
-    mapasTeto: {},
+    mapasLuzes: {},
     cubos: {},
     mapaSol: null,
     pega: null,
     ao: null,
+    salaDoGato: null,
     centros: null,
   });
 }
 
 // ---- mapas de sombras ----
 
-function desenharProfundidade(alvo, viewProjection, objetos) {
-  usarAlvo(alvo);
+function desenharProfundidade(viewProjection, objetos) {
   gl.enable(gl.DEPTH_TEST);
-  gl.clear(gl.DEPTH_BUFFER_BIT);
   const p = cena.programas.sombra;
   gl.useProgram(p.p);
   enviar(p, { viewProjection });
@@ -165,23 +163,50 @@ function desenharMapaDoSol(luz) {
     olho = somar(centro, vezes(luz.direcao, 40)),
     cima = Math.abs(luz.direcao[2]) > 0.95 ? [0, 1, 0] : [0, 0, 1];
   cena.luzSol = multiplicar(ortografica(-R, R, -R, R, 5, 80), olharPara(olho, centro, cima));
+  usarAlvo(cena.mapaSol);
+  gl.clear(gl.DEPTH_BUFFER_BIT);
   desenharProfundidade(
-    cena.mapaSol,
     cena.luzSol,
     cena.objetos.filter((o) => !o.exterior && !(o.gato && !estado.gato)),
   );
 }
 
-// O candeeiro de teto está perto: projeção em perspetiva, a olhar para baixo
-function desenharMapaDoTeto(sala) {
-  const c = CANDEEIROS.find((q) => q.sala === sala.id && q.tipo === 'teto'),
-    mapa = cena.mapasTeto[sala.id];
-  mapa.luz = multiplicar(perspetiva(150, 1, 0.08, 12), olharPara([c.pos[0], c.pos[1], 2.5], [c.pos[0], c.pos[1], 0], [0, 1, 0]));
-  desenharProfundidade(
-    mapa,
-    mapa.luz,
-    cena.objetos.filter((o) => o.sala === sala.id && !o.cobre && !o.gato),
-  );
+// Os candeeiros estão perto: projeção em perspetiva, um quadrado do mapa para cada um
+function desenharMapaDasLuzes(sala) {
+  const candeeiros = CANDEEIROS.filter((c) => c.sala === sala.id).slice(0, 6);
+  let mapa = cena.mapasLuzes[sala.id];
+  if (!mapa || mapa.quantos !== candeeiros.length) {
+    apagarAlvo(mapa);
+    mapa = cena.mapasLuzes[sala.id] = criarMapaDeSombras(LADO_MAPA_LUZ * Math.max(1, candeeiros.length), LADO_MAPA_LUZ);
+    mapa.quantos = candeeiros.length;
+  }
+  usarAlvo(mapa);
+  gl.clear(gl.DEPTH_BUFFER_BIT);
+  mapa.luzes = candeeiros.map((c, i) => {
+    const doTeto = c.tipo === 'teto',
+      olho = doTeto ? [c.pos[0], c.pos[1], 2.5] : c.pos,
+      alvo = doTeto ? [c.pos[0], c.pos[1], 0] : c.alvo,
+      deitado = Math.hypot(alvo[0] - olho[0], alvo[1] - olho[1]) > 0.1;
+    const VP = multiplicar(
+      perspetiva(doTeto ? 150 : Math.min(150, 2 * c.angulo + 6), 1, 0.08, 12),
+      olharPara(olho, alvo, deitado ? [0, 0, 1] : [0, 1, 0]),
+    );
+    gl.viewport(i * LADO_MAPA_LUZ, 0, LADO_MAPA_LUZ, LADO_MAPA_LUZ);
+    // o próprio candeeiro não tapa a sua luz
+    desenharProfundidade(
+      VP,
+      cena.objetos.filter((o) => o.sala === sala.id && !o.cobre && o.candeeiro !== c && !(o.gato && !estado.gato)),
+    );
+    return VP;
+  });
+}
+
+// O gato mexe-se: à noite refaz-se em cada imagem o mapa da divisão onde está e, quando sai, o da que deixou
+function sombraDoGato(luz) {
+  if (!cena.mapaSol || !luzesAcesas(luz)) return;
+  const aqui = estado.gato ? cena.objetos.find((o) => o.gato).sala : null;
+  for (const s of SALAS) if (s.id === aqui || s.id === cena.salaDoGato) desenharMapaDasLuzes(s);
+  cena.salaDoGato = aqui;
 }
 
 // Há sol no chão à volta de (x, y)? Pergunta-se ao mapa de sombras em 12 pontos e lê-se a resposta num píxel.
@@ -221,13 +246,14 @@ function uniformsDaSala(p, id, luz, acesas) {
     lightColor: encher((l) => l.cor, 3),
     lightCone: encher((l) => l.cone, 4),
   });
-  const mapa = cena.mapasTeto[id];
-  ligarTextura(p, 'mapaTeto', 4, mapa ? mapa.textura : cena.branca);
-  if (mapa) enviar(p, { luzTeto: mapa.luz });
+  const mapa = cena.mapasLuzes[id];
+  ligarTextura(p, 'mapaLuzes', 4, mapa ? mapa.textura : cena.branca);
+  if (mapa && L.length) enviar(p, { luzCandeeiro: encher((l, i) => mapa.luzes[i], 16) });
 }
 
 function uniformsDoMaterial(p, m, acesa, luz) {
-  const t = cena.texturas[m.textura];
+  const t = cena.texturas[m.textura],
+    janelasAcesas = m.textura === 'fachada' && luz.sol.altura < 0 && estado.escolhas.texturas !== 'lisa';
   enviar(p, {
     'material.diffuse': m.linear,
     'material.specular': [m.ks, m.ks, m.ks],
@@ -237,8 +263,8 @@ function uniformsDoMaterial(p, m, acesa, luz) {
     alpha: m.alfa || 1,
     texScale: t ? t.metros : 1,
     windows: m.textura === 'fachada' ? 1 : 0,
-    emission:
-      m.textura === 'fachada' ? vezes([1, 0.75, 0.42], luz.sol.altura < 0 ? 0.03 : 0) : acesa ? [0.35, 0.28, 0.18] : [0, 0, 0],
+    // as janelas dos prédios só acendem se houver textura, que é quem diz onde elas estão
+    emission: janelasAcesas ? [0.03, 0.0225, 0.0126] : acesa ? [0.35, 0.28, 0.18] : [0, 0, 0],
   });
   ligarTextura(p, 'diffuseMap', 0, t ? t.cor : cena.branca);
   ligarTextura(p, 'normalMap', 1, t ? t.normal : cena.normalLisa);
@@ -279,11 +305,18 @@ function desenharPecas(p, luz, acesas, vidros, { espelho, entra, olho }) {
 //   plano     na imagem de um espelho, corta o que está atrás dele
 //   espelho   o que está à vista, para lhe colar a imagem
 //   origem, programa, entra   nos mapas de cubo: desenha-se logo no destino, com que shader e que objetos entram
-function desenharCena(cam, luz, destino, { plano, espelho, origem = cena.alvos.cena, programa: p = cena.programas.cena, entra } = {}) {
+function desenharCena(
+  cam,
+  luz,
+  destino,
+  { plano, espelho, origem = cena.alvos.cena, programa: p = cena.programas.cena, entra } = {},
+) {
   const arame = estado.escolhas.shading === 'arame',
     opcoes = { espelho, entra, olho: cam.olho };
   usarAlvo(origem);
-  gl.clearColor(0.7, 0.7, 0.68, 1);
+  if (arame)
+    gl.clearColor(0.02, 0.02, 0.02, 1); // na malha, linhas claras em fundo escuro
+  else gl.clearColor(0.7, 0.7, 0.68, 1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
   if (!arame) {
@@ -322,6 +355,7 @@ function desenharCena(cam, luz, destino, { plano, espelho, origem = cena.alvos.c
     ligarTextura(p, 'mapaSol', 3, cena.mapaSol.textura);
   }
   if (cena.ao) ligarTextura(p, 'aoMap', 2, cena.ao);
+  enviar(p, { gato: estado.gato ? pontasDoGato(cena.gato) : [99, 99, 99, 99] });
   desenharPecas(p, luz, acesas, false, opcoes);
   if (espelho) {
     desenharVidroDoEspelho(espelho, cam);
@@ -513,6 +547,7 @@ function desenhar(segundos) {
   if (cena.pega && cena.pega.corpo) levarNaMao(cena.pega, segundos);
   moverCorpos(segundos);
   if (cena.mapaSol && (cena.mudou || estado.gato)) desenharMapaDoSol(luz);
+  sombraDoGato(luz);
   atualizarReflexos(luz);
   cena.mudou = false;
   cena.camara = matrizesDaCamara(gl.canvas.width / gl.canvas.height, opcaoDe('projecao', estado.escolhas));

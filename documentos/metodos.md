@@ -40,7 +40,7 @@ Onde ver: Gouraud com poucos triângulos, à noite. O círculo de luz do candeei
 
 ## 4. Sombras (aulas 5, 6 e 10)
 
-1. Desenha-se a casa vista da luz e guarda-se a profundidade numa textura. O sol usa projeção ortográfica; o candeeiro de teto usa perspetiva.
+1. Desenha-se a casa vista da luz e guarda-se a profundidade numa textura. O sol usa projeção ortográfica; os candeeiros usam perspetiva, com um quadrado do mapa para cada um da divisão.
 2. Para cada fragmento, calcula-se a posição vista da luz.
 3. Se a distância for maior do que a guardada, há alguma coisa à frente e o ponto está à sombra.
 
@@ -53,7 +53,7 @@ O ponto é afastado 4 cm da superfície antes de comparar, para ela não se tapa
 ## 5. Luz ambiente (aula 7)
 
 * **Constante**: a mesma em toda a divisão. Os cantos quase não se distinguem.
-* **Com oclusão**: menos luz perto das paredes, do chão e do teto. Debaixo dos móveis usa-se um mapa: pinta-se a planta dos móveis numa imagem e passa-se um filtro de média 3×3 oito vezes.
+* **Com oclusão**: menos luz perto das paredes, do chão e do teto. Debaixo dos móveis usa-se um mapa: pinta-se a planta dos móveis numa imagem e passa-se um filtro de média 3×3 oito vezes. O gato, que se mexe, escurece o chão conforme a distância ao corpo: 1 − 0,55 · exp(−d² / 0,012).
 
 O valor de cada divisão (em `motor/luz.js`) é a luz que entra pelas janelas e a das lâmpadas, dividida pela área das superfícies. As reflexões sucessivas somam `ρ + ρ² + ρ³ + … = ρ / (1 − ρ)`.
 

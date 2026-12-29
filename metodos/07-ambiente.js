@@ -23,6 +23,7 @@ METODOS.ambiente = {
       glsl: `
 uniform vec4 sala;            // x0, x1, y0, y1 da divisão
 uniform sampler2D aoMap;      // sombra de contacto dos móveis no chão
+uniform vec4 gato;            // as duas pontas do corpo do gato, que também tapa o chão
 
 // Perto de uma parede chega menos luz. Não conta a parede onde o próprio ponto está.
 float canto(float distancia, float virado) {
@@ -35,7 +36,12 @@ float oclusao(vec3 P, vec3 N) {
            * canto(P.y - sala.z, N.y) * canto(sala.w - P.y, N.y)
            * canto(P.z, N.z) * canto(2.7 - P.z, N.z);
   if (N.z < 0.0) ao *= 1.0 + 0.4 * N.z * step(P.z, 2.6);        // por baixo dos móveis
-  if (P.z < 0.03) ao *= texture(aoMap, (P.xy + vec2(9.0, 7.0)) / vec2(18.0, 14.0)).r;
+  if (P.z < 0.03) {
+    ao *= texture(aoMap, (P.xy + vec2(9.0, 7.0)) / vec2(18.0, 14.0)).r;
+    vec2 corpo = gato.zw - gato.xy, q = P.xy - gato.xy;
+    float d = length(q - corpo * clamp(dot(q, corpo) / max(dot(corpo, corpo), 0.001), 0.0, 1.0));
+    ao *= 1.0 - 0.55 * exp(-d * d / 0.012);
+  }
   return ao;
 }`,
     },

@@ -3,13 +3,15 @@
 // Um ponto está à sombra se estiver mais longe da luz do que diz a textura.
 
 const GLSL_MAPA = `
-uniform sampler2D mapaSol, mapaTeto;   // distâncias vistas do sol e do candeeiro de teto
-uniform mat4 luzSol, luzTeto;          // projection * view de cada luz
+uniform sampler2D mapaSol;              // distâncias vistas do sol
+uniform sampler2D mapaLuzes;            // e vistas de cada candeeiro da divisão, lado a lado
+uniform mat4 luzSol, luzCandeeiro[6];   // projection * view de cada luz
 `;
 const GLSL_COORDENADAS = `
   vec4 q = luz * vec4(P, 1.0);
   vec3 c = q.xyz / q.w * 0.5 + 0.5;                       // de [-1, 1] para [0, 1]
-  if (q.w <= 0.0 || c.z > 1.0 || c.x < 0.0 || c.x > 1.0 || c.y < 0.0 || c.y > 1.0) return 1.0;`;
+  if (q.w <= 0.0 || c.z > 1.0 || c.x < 0.0 || c.x > 1.0 || c.y < 0.0 || c.y > 1.0) return 1.0;
+  c.x = (c.x + qual.x) / qual.y;                          // o mapa n.º qual.x, de qual.y`;
 
 METODOS.sombras = {
   aula: 'Aulas 5, 6 e 10',
@@ -28,7 +30,7 @@ METODOS.sombras = {
       glsl:
         GLSL_MAPA +
         `
-float visivel(sampler2D mapa, mat4 luz, vec3 P, float bias) {${GLSL_COORDENADAS}
+float visivel(sampler2D mapa, mat4 luz, vec3 P, float bias, vec2 qual) {${GLSL_COORDENADAS}
   return c.z - bias > texture(mapa, c.xy).r ? 0.0 : 1.0;
 }`,
     },
@@ -41,7 +43,7 @@ float visivel(sampler2D mapa, mat4 luz, vec3 P, float bias) {${GLSL_COORDENADAS}
       glsl:
         GLSL_MAPA +
         `
-float visivel(sampler2D mapa, mat4 luz, vec3 P, float bias) {${GLSL_COORDENADAS}
+float visivel(sampler2D mapa, mat4 luz, vec3 P, float bias, vec2 qual) {${GLSL_COORDENADAS}
   vec2 texel = 1.0 / vec2(textureSize(mapa, 0));
   float soma = 0.0;
   for (int y = -2; y <= 2; y++)

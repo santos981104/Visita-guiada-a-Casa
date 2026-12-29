@@ -77,7 +77,7 @@ const float PI = 3.14159265;
 // F, Fresnel (Schlick): reflete-se mais quando se olha de lado
 vec3 fresnel(float VdotH) {
   vec3 F0 = mix(vec3(0.04), material.diffuse, material.metallic);
-  return F0 + (1.0 - F0) * pow(1.0 - VdotH, 5.0);
+  return F0 + (1.0 - F0) * pow(1.0 - min(VdotH, 1.0), 5.0);
 }
 
 // D, distribuição (GGX): quantas microfacetas estão viradas para H

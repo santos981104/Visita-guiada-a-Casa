@@ -40,7 +40,7 @@ Para acrescentar uma opção basta juntar um elemento à lista. O menu, o painel
 
 `desenhar()`, em `motor/desenhar.js`:
 
-1. **Mapa de sombras do sol**, se a hora mudou ou se o gato se mexeu. Os dos candeeiros de teto fazem-se ao carregar e quando se muda um móvel de sítio.
+1. **Mapa de sombras do sol**, se a hora mudou ou se o gato se mexeu. Os dos candeeiros fazem-se ao carregar e quando se muda um móvel de sítio. À noite, o da divisão onde está o gato refaz-se em cada imagem.
 2. **Espelho**, se houver um à vista: a mesma cena, vista pela câmara refletida, para uma textura.
 3. **Reflexos**, se alguma coisa mudou: um mapa de cubo por imagem, até estarem todos feitos.
 4. **Cena**, em HDR (`RGBA16F`), com 4 amostras por píxel: céu, objetos opacos e, no fim, os vidros com alpha blending.
@@ -106,6 +106,8 @@ Se um corpo de vidro bate a mais de 2,4 m/s, `estilhacar()` divide a malha: esco
 ## Estores
 
 `moverEstores()`, em `motor/luz.js`, leva cada estore aos poucos até à posição pedida. No modo automático, quem pede é `descidaDoEstore()`: 70 % quando a luz do sol no vidro, `E = E_sol · max(0, N · L)`, passa de 25 000 lux. A luz ambiente da divisão diminui na mesma proporção.
+
+O estore separa duas luzes muito diferentes: a rua tem milhares de lux e a sala fechada poucas centenas. Por isso a face de dentro usa a luz ambiente da divisão e as outras faces usam a do céu.
 
 ## O gato
 

@@ -141,7 +141,7 @@ uniform float alpha;${comTextura ? '\nuniform float windows;      // 1 nas facha
   s += '\n';
   if (comTextura) s += `\n// ---- Texturas: ${opcaoDe('texturas', e).nome} (aula 7) ----\nuniform sampler2D diffuseMap;\n`;
   if (e.shading === 'phong') s += pedaco('relevo', e) + pedaco('ambiente', e) + pedaco('reflexao', e) + pedaco('fresnel', e);
-  if (temSombra) s += pedaco('sombras', e);
+  if (temSombra) s += (nosVertices ? 'uniform highp int lightCount;\n' : '') + pedaco('sombras', e);
   if (e.shading === 'phong' && temLuz) s += GLSL_CANDEEIRO + '\n';
 
   s += '\nvoid main() {\n  if (dot(plano, vec4(fragPos, 1.0)) < 0.0) discard;\n';
@@ -155,8 +155,8 @@ uniform float alpha;${comTextura ? '\nuniform float windows;      // 1 nas facha
     s += '  vec3 cor = kd * vDifusa + vEspecular;     // interpolado a partir dos vértices\n';
     if (temSombra)
       s += `
-  float sol = visivel(mapaSol, luzSol, fragPos, 0.0012);
-  float teto = visivel(mapaTeto, luzTeto, fragPos, 0.0012);
+  float sol = visivel(mapaSol, luzSol, fragPos, 0.0012, vec2(0, 1));
+  float teto = visivel(mapaLuzes, luzCandeeiro[0], fragPos, 0.0012, vec2(0, max(lightCount, 1)));
   cor += sol * (kd * vDifusaSol + vEspecularSol);
   cor += teto * (kd * vDifusaTeto + vEspecularTeto);
 `;
@@ -184,13 +184,13 @@ uniform float alpha;${comTextura ? '\nuniform float windows;      // 1 nas facha
       s += `
   // sol
   vec3 L = sunDirection;
-  float sombra = ${temSombra ? 'visivel(mapaSol, luzSol, P, 0.0004)' : '1.0'};
+  float sombra = ${temSombra ? 'dot(N, L) > 0.0 ? visivel(mapaSol, luzSol, P, 0.0004, vec2(0, 1)) : 0.0' : '1.0'};
   cor += sombra * sunColor * (kd * difusa(N, L, V) + especular(N, L, V));
 
   // candeeiros
   for (int i = 0; i < lightCount; i++) {
     vec3 E = luzDoCandeeiro(i, fragPos, L);
-    ${temSombra ? 'if (i == 0) E *= visivel(mapaTeto, luzTeto, P, 0.0004);\n    ' : ''}cor += E * (kd * difusa(N, L, V) + especular(N, L, V));
+    ${temSombra ? 'if (E.g > 0.0002 && dot(N, L) > 0.0) E *= visivel(mapaLuzes, luzCandeeiro[i], P, 0.0004, vec2(i, lightCount));\n    ' : ''}cor += E * (kd * difusa(N, L, V) + especular(N, L, V));
   }
 `;
   }

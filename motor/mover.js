@@ -347,7 +347,7 @@ function rodarObjeto(o) {
 function atualizarLuzes(salas) {
   cena.mudou = true;
   prepararLuzes();
-  if (cena.mapaSol) for (const s of SALAS) if (salas.includes(s.id)) desenharMapaDoTeto(s);
+  if (cena.mapaSol) for (const s of SALAS) if (salas.includes(s.id)) desenharMapaDasLuzes(s);
 }
 
 // No fim: sombra de contacto e caminhos do gato com os móveis no sítio novo
