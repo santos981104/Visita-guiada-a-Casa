@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visita guiada à Casa</title>
+  <link rel="icon" href="imagens/logo-ua.png">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header>
+    <div>
+      <p class="etiqueta">computação visual, 2026/2027</p>
+      <h1>Visita guiada à Casa</h1>
+    </div>
+    <img src="imagens/logo-ua.png" alt="Universidade de Aveiro">
+  </header>
+
+  <!-- Casa -->
+  <main>
+    <section id="vista">
+      <canvas id="canvas"></canvas>
+      <div id="cantos">
+        <button id="b-recomecar" class="verde" title="Escolher outros métodos e carregar a casa de novo">↺ Recomeçar</button>
+        <button id="b-ajuda" title="O que faz cada botão">? Ajuda</button>
+      </div>
+      <div id="relogio"></div>
+      <div id="escolhido" hidden>
+        <button id="b-largar" title="Também dá com a tecla Esc">✕ Deixar de selecionar</button>
+        <button id="b-rodar" title="Também dá com a tecla R">⟳ Rodar</button>
+        <button id="b-atirar" title="Também dá com a tecla T">➚ Atirar</button>
+        <label id="estore-daqui">Estore <input id="estore" type="range" min="0" max="1" step="0.02"></label>
+      </div>
+      <p id="dica"></p>
+      <div id="tempo">
+        <button id="b-dia" class="verde" title="Fazer passar o dia">▶</button>
+        <input id="hora" type="range" min="0" max="24" step="0.05">
+        <output id="hora-texto"></output>
+      </div>
+    </section>
+    <aside id="painel">
+      <nav>
+        <button data-aba="casa" class="ativa">Casa</button>
+        <button data-aba="codigo">Código do objeto</button>
+      </nav>
+      <div id="aba-casa"></div>
+      <div id="aba-codigo" hidden></div>
+    </aside>
+  </main>
+
+  <!-- Ajuda e escolha dos métodos -->
+  <div id="inicio"></div>
+  <div id="espera" hidden><p>A construir a casa…</p></div>
+
+  <!-- dados -->
+  <script src="dados/planta.js"></script>
+  <script src="dados/moveis.js"></script>
+  <script src="dados/objetos.js"></script>
+  <script src="dados/candeeiros.js"></script>
+  <script src="dados/materiais.js"></script>
+  <script src="dados/terreno.js"></script>
+  <script src="dados/predios.js"></script>
+  <!-- geometria -->
+  <script src="matematica/matrizes.js"></script>
+  <script src="geometria/malhas.js"></script>
+  <script src="geometria/moveis.js"></script>
+  <script src="geometria/objetos.js"></script>
+  <script src="geometria/candeeiros.js"></script>
+  <script src="geometria/gato.js"></script>
+  <script src="geometria/exterior.js"></script>
+  <script src="geometria/casa.js"></script>
+  <!-- métodos das aulas, pela ordem em que aparecem no menu -->
+  <script src="metodos/00-lista.js"></script>
+  <script src="metodos/05-projecao.js"></script>
+  <script src="metodos/06-reflexao.js"></script>
+  <script src="metodos/06-shading.js"></script>
+  <script src="metodos/06-sombras.js"></script>
+  <script src="metodos/07-ambiente.js"></script>
+  <script src="metodos/07-fresnel.js"></script>
+  <script src="metodos/07-texturas.js"></script>
+  <script src="metodos/08-relevo.js"></script>
+  <script src="metodos/08-malha.js"></script>
+  <script src="metodos/10-exposicao.js"></script>
+  <script src="metodos/10-tonemapping.js"></script>
+  <script src="metodos/10-efeitos.js"></script>
+  <script src="metodos/09-filtros.js"></script>
+  <script src="metodos/11-segmentacao.js"></script>
+  <!-- desenho -->
+  <script src="motor/webgl.js"></script>
+  <script src="motor/luz.js"></script>
+  <script src="motor/shaders.js"></script>
+  <script src="motor/camara.js"></script>
+  <script src="motor/passeio.js"></script>
+  <script src="motor/espelho.js"></script>
+  <script src="motor/reflexos.js"></script>
+  <script src="motor/fisica.js"></script>
+  <script src="motor/mover.js"></script>
+  <script src="motor/desenhar.js"></script>
+  <!-- página -->
+  <script src="interface/ajuda.js"></script>
+  <script src="interface/menu.js"></script>
+  <script src="interface/painel.js"></script>
+  <script src="interface/codigo.js"></script>
+  <script src="principal.js"></script>
+  <script>
+    // se a página foi aberta sem as pastas ao lado (por exemplo, de dentro do zip), explica o que fazer
+    if (typeof PLANTA === 'undefined') {
+      document.body.innerHTML = '<div style="font: 18px Calibri, sans-serif; max-width: 640px; margin: 60px auto">' +
+        '<h1>As outras pastas não foram encontradas</h1>' +
+        '<p>Esta página precisa das pastas que vêm com ela. No zip, escolhe "Extrair tudo" e abre o index.html da pasta extraída.</p>' +
+        '<p>Em alternativa, abre Visita_guiada_a_Casa.html, que tem tudo num só ficheiro.</p></div>';
+    }
+  </script>
+</body>
+</html>
