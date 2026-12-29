@@ -76,24 +76,35 @@ function trocoDeParede(p, a, b, z0, z1) {
   return pecas;
 }
 
-// Caixilho de alumínio, vidro e cortinas dos dois lados
-function janela(p, v) {
-  const f = 0.05,
-    a = v.c - v.l / 2,
-    b = v.c + v.l / 2,
-    pecas = [];
-  // s ao longo da parede, d para dentro da casa
+// Caixilho de alumínio com duas folhas de correr, e cortinas dos dois lados.
+// A folha do lado de c menor fica fixa, por fora. A outra corre por dentro dela (folhaDeCorrer).
+const PERFIL = 0.05;
+
+// Caixa ao longo da parede: s ao longo dela, d para dentro da casa (positivo = dentro)
+function barraDaJanela(p) {
   const dentro = p.em > 0 ? -1 : 1;
-  const barra = (s0, s1, z0, z1, d0 = -0.035, d1 = 0.035) => {
+  return (s0, s1, z0, z1, d0 = -0.035, d1 = 0.035) => {
     const t0 = p.em + Math.min(d0 * dentro, d1 * dentro),
       t1 = p.em + Math.max(d0 * dentro, d1 * dentro);
     return p.eixo === 'x' ? caixa(s0, s1, t0, t1, z0, z1) : caixa(t0, t1, s0, s1, z0, z1);
   };
-  const sala = p.eixo === 'x' ? salaEm(v.c, p.em + dentro * 0.3) : salaEm(p.em + dentro * 0.3, v.c);
+}
+function salaDaJanela(p, v) {
+  const dentro = p.em > 0 ? -1 : 1;
+  return p.eixo === 'x' ? salaEm(v.c, p.em + dentro * 0.3) : salaEm(p.em + dentro * 0.3, v.c);
+}
+
+function janela(p, v) {
+  const f = PERFIL,
+    a = v.c - v.l / 2,
+    b = v.c + v.l / 2,
+    barra = barraDaJanela(p),
+    sala = salaDaJanela(p, v),
+    dentro = p.em > 0 ? -1 : 1,
+    pecas = [];
   pecas.push(peca(barra(a, b, v.z0, v.z0 + f), 'aluminio', sala), peca(barra(a, b, v.z1 - f, v.z1), 'aluminio', sala));
   pecas.push(peca(barra(a, a + f, v.z0, v.z1), 'aluminio', sala), peca(barra(b - f, b, v.z0, v.z1), 'aluminio', sala));
-  if (v.l > 2.2) pecas.push(peca(barra(v.c - f / 2, v.c + f / 2, v.z0, v.z1), 'aluminio', sala));
-  pecas.push(peca(barra(a + f, b - f, v.z0 + f, v.z1 - f, -0.004, 0.004), 'vidro', sala));
+  pecas.push(...folhaDeCorrer(p, v, 'fixa'));
   // cortinas: cilindros encostados, que fazem as pregas
   const baixo = v.z0 > 0.3 ? v.z0 - 0.15 : 0.03;
   for (let i = 0; i < 4; i++)
@@ -104,18 +115,81 @@ function janela(p, v) {
   return pecas;
 }
 
-function porta(p, v) {
+// Uma folha: quatro perfis e o vidro. As duas folhas sobrepõem-se 4 cm no meio e ficam em calhas diferentes.
+function folhaDeCorrer(p, v, qual) {
+  const f = PERFIL,
+    g = 0.04,
+    a = v.c - v.l / 2 + f,
+    b = v.c + v.l / 2 - f,
+    meio = (a + b) / 2,
+    barra = barraDaJanela(p),
+    sala = salaDaJanela(p, v);
+  const [s0, s1] = qual === 'fixa' ? [a, meio + 0.02] : [meio - 0.02, b];
+  const [d0, d1] = qual === 'fixa' ? [-0.03, -0.006] : [0.006, 0.03];
+  const z0 = v.z0 + f,
+    z1 = v.z1 - f,
+    dv = (d0 + d1) / 2;
+  return [
+    peca(barra(s0, s1, z0, z0 + g, d0, d1), 'aluminio', sala),
+    peca(barra(s0, s1, z1 - g, z1, d0, d1), 'aluminio', sala),
+    peca(barra(s0, s0 + g, z0, z1, d0, d1), 'aluminio', sala),
+    peca(barra(s1 - g, s1, z0, z1, d0, d1), 'aluminio', sala),
+    peca(barra(s0 + g, s1 - g, z0 + g, z1 - g, dv - 0.003, dv + 0.003), 'vidro', sala),
+  ];
+}
+
+// A folha que corre: uma translação ao longo da parede (aula 4). Aberta, fica por trás da fixa.
+function matrizDaFolhaDeCorrer(p, v, abertura) {
+  const curso = (v.l - 2 * PERFIL) / 2 - 0.04,
+    s = -curso * suave(abertura);
+  return p.eixo === 'x' ? translacao(s, 0, 0) : translacao(0, s, 0);
+}
+
+// Começa e acaba devagar, como uma porta empurrada à mão
+const suave = (x) => x * x * (3 - 2 * x);
+
+// Aro da porta de entrada: dois montantes e a padieira, em alumínio
+function aroDaPorta(p, v) {
   const a = v.c - v.l / 2,
     b = v.c + v.l / 2,
     x = p.em;
   return [
-    peca(caixa(x - 0.03, x + 0.03, a + 0.05, b - 0.05, 0, v.z1 - 0.05), 'porta', 'hall'),
     peca(caixa(x - 0.05, x + 0.05, a, a + 0.05, 0, v.z1), 'aluminio', 'hall'),
     peca(caixa(x - 0.05, x + 0.05, b - 0.05, b, 0, v.z1), 'aluminio', 'hall'),
     peca(caixa(x - 0.05, x + 0.05, a, b, v.z1 - 0.05, v.z1), 'aluminio', 'hall'),
-    peca(cilindro(x + 0.08, b - 0.15, 0.95, 1.2, 0.012), 'inox', 'hall'),
-    peca(cilindro(x - 0.08, b - 0.15, 0.95, 1.2, 0.012), 'inox', null),
   ];
+}
+
+// Folha de uma porta, construída fechada e com a dobradiça na origem.
+// d diz para que lado da dobradiça vai a folha, ao longo da parede.
+function folhaDePorta(p, v) {
+  const entrada = v.tipo === 'porta',
+    folga = entrada ? 0.05 : 0.01,
+    L = v.l - 2 * folga,
+    e = entrada ? 0.06 : 0.04,
+    h = v.z1 - (entrada ? 0.05 : 0.01),
+    d = -v.folha.dobradica,
+    sala = salaDaFolha(p, v),
+    puxador = d * (L - 0.1),
+    t = e / 2 + 0.05;
+  const naParede = (s0, s1, t0, t1, z0, z1) => (p.eixo === 'x' ? caixa(s0, s1, t0, t1, z0, z1) : caixa(t0, t1, s0, s1, z0, z1));
+  const vara = (s, t) => (p.eixo === 'x' ? cilindro(s, t, 0.95, entrada ? 1.2 : 1.05, 0.012) : cilindro(t, s, 0.95, entrada ? 1.2 : 1.05, 0.012));
+  return [
+    peca(naParede(Math.min(0, d * L), Math.max(0, d * L), -e / 2, e / 2, 0, h), entrada ? 'porta' : 'lacado', sala),
+    peca(vara(puxador, v.folha.abre * t), 'inox', sala),
+    peca(vara(puxador, -v.folha.abre * t), 'inox', entrada ? null : sala), // o de fora da porta de entrada tem a luz do céu
+  ];
+}
+const salaDaFolha = (p, v) => (p.eixo === 'x' ? salaEm(v.c, p.em + v.folha.abre * 0.3) : salaEm(p.em + v.folha.abre * 0.3, v.c));
+
+// Abrir uma porta é rodá-la em torno do eixo vertical da dobradiça: M = T(dobradiça) · Rz(ângulo) (aula 4).
+// O sinal do ângulo leva a folha para o lado "abre", que é o de dentro da divisão.
+function matrizDaFolha(p, v, abertura) {
+  const folga = v.tipo === 'porta' ? 0.05 : 0.01,
+    s = v.c + v.folha.dobradica * (v.l / 2 - folga),
+    T = p.eixo === 'x' ? translacao(s, p.em, 0) : translacao(p.em, s, 0),
+    angulo = (p.eixo === 'x' ? 1 : -1) * 90 * v.folha.abre * -v.folha.dobradica * suave(abertura);
+  return multiplicar(T, rotacaoZ(angulo));
 }
 
 // Estore: uma placa que desce do topo da janela. A escala em z diz quanto desceu.
@@ -174,12 +248,27 @@ function construirCasa() {
     objetos.push(novoObjeto(p.nome, null, parede(p), I, parede, [p.nome], { caixas }));
     for (const v of p.vaos) {
       if (v.tipo === 'janela') {
-        objetos.push(novoObjeto('Janela', null, janela(p, v), I, janela, [p.nome, v], { vao: v, parede: p }));
+        objetos.push(novoObjeto('Janela', null, janela(p, v), I, janela, [p.nome, v], { vao: v, parede: p, abre: [p, v] }));
+        objetos.push(
+          novoObjeto('Folha da janela', null, folhaDeCorrer(p, v, 'corre'), matrizDaFolhaDeCorrer(p, v, v.abertura), folhaDeCorrer, [p.nome, v, 'corre'], {
+            vao: v,
+            parede: p,
+            abre: [p, v],
+            move: matrizDaFolhaDeCorrer,
+          }),
+        );
         objetos.push(
           novoObjeto('Estore', null, estore(p, v), matrizEstore(p, v, 0), estore, [p.nome, v], { estore: [p, v], vao: v }),
         );
       }
-      if (v.tipo === 'porta') objetos.push(novoObjeto('Porta de entrada', 'hall', porta(p, v), I, porta, [p.nome, v]));
+      if (v.tipo === 'porta') objetos.push(novoObjeto('Aro da porta de entrada', 'hall', aroDaPorta(p, v), I, aroDaPorta, [p.nome, v]));
+      if (v.folha)
+        objetos.push(
+          novoObjeto(v.tipo === 'porta' ? 'Porta de entrada' : 'Porta', salaDaFolha(p, v), folhaDePorta(p, v), matrizDaFolha(p, v, v.abertura), folhaDePorta, [p.nome, v], {
+            abre: [p, v],
+            move: matrizDaFolha,
+          }),
+        );
     }
   }
   objetos.push(novoObjeto('Cobertura', null, cobertura(), I, cobertura, [], { cobre: true }));

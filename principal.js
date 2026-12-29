@@ -61,6 +61,7 @@ function posicaoDoRato(ev) {
 
 function escolherObjeto(ev) {
   estado.selecionado = objetoEm(...posicaoDoRato(ev).pixel);
+  if (estado.selecionado && estado.selecionado.abre) abrirOuFechar(estado.selecionado);
   mostrarCodigo();
   if (estado.selecionado) abrirAba('codigo');
 }

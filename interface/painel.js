@@ -122,7 +122,9 @@ function atualizarPainel() {
   $('#dica').textContent =
     o && o.corpo
       ? 'Arrasta para pegar. Larga devagar para pousar, com balanço para atirar'
-      : podeMover(o)
+      : o && o.abre
+        ? 'Um clique numa porta ou numa janela abre-a ou fecha-a'
+        : podeMover(o)
         ? 'Arrasta o objeto escolhido para o mudar de sítio'
         : `${vista}, um clique escolhe um objeto`;
   $('#valores-luz').innerHTML = `<tr><td>Altura do sol</td><td>${virgula(luz.sol.altura, 1)}°</td></tr>
