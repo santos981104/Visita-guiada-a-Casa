@@ -32,7 +32,7 @@ Precisa de WebGL 2 e de aceleração gráfica ligada no browser.
 | Arrastar o objeto escolhido | O mesmo com cadeiras, candeeiros, espelhos, televisão, móveis e o gato |
 | ➚ Atirar, ou T | Atira em frente o objeto escolhido. O que é de vidro parte-se |
 | ⟳ Rodar, ou R | Roda o objeto escolhido, se houver espaço |
-| Clique numa janela | Mostra a barra que desce ou sobe o estore dela |
+| Clique numa porta ou numa janela | Abre-a ou fecha-a. Numa janela mostra também a barra do estore dela |
 | ✕ Deixar de selecionar, ou Esc | Tira a seleção do objeto |
 | ▶ e barra de baixo | Faz passar o dia ou escolhe a hora |
 | ↺ Recomeçar | Volta à escolha dos métodos e carrega uma casa nova |
@@ -139,4 +139,4 @@ Nenhuma. Os shaders são GLSL e o resto é JavaScript com as funções do WebGL 
 * O reflexo de Fresnel mostra a divisão vista do meio dela, por isso não fica exatamente no sítio certo. O gato não aparece.
 * Na física, cada objeto roda como se a massa estivesse espalhada por igual, e a casa é feita de caixas. O vidro das janelas não se parte.
 * Os objetos de vidro não fazem sombra nem desviam a luz.
-* Os candeeiros de teto, os focos da cozinha, a luz do espelho, as portas e as janelas não se movem.
+* Os candeeiros de teto, os focos da cozinha e a luz do espelho não se movem. As portas e as janelas abrem e fecham, mas não se mudam de sítio.

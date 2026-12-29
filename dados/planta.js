@@ -16,9 +16,11 @@ const PLANTA = {
 
 // eixo: direção da parede. em: posição no outro eixo. e: espessura.
 // vãos: c = centro, l = largura, z0 e z1 = alturas.
+// folha: as passagens estreitas têm porta. dobradica: -1 se roda no lado de c menor, 1 no maior.
+//   abre: para que lado do eixo da parede vai quando se abre (sempre para dentro da divisão).
 const PAREDES = [
   { nome: 'Parede noroeste', eixo: 'y', em: -8.48, de: -6.66, ate: 6.66, e: 0.3, exterior: true, fora: 'pedraClara', vaos: [
-    { tipo: 'porta', c: 0.7, l: 1.2, z0: 0, z1: 2.5 },
+    { tipo: 'porta', c: 0.7, l: 1.2, z0: 0, z1: 2.5, folha: { dobradica: -1, abre: 1 } },
     { tipo: 'janela', c: 4.29, l: 1.68, z0: 0.4, z1: 2.5 },
   ] },
   { nome: 'Parede sudeste', eixo: 'y', em: 8.48, de: -6.66, ate: 6.66, e: 0.3, exterior: true, fora: 'ripado', vaos: [
@@ -36,22 +38,22 @@ const PAREDES = [
     { tipo: 'janela', c: 4.81, l: 4.64, z0: 0, z1: 2.5 },
   ] },
   { nome: 'Parede entre a sala e a cozinha', eixo: 'y', em: 1.16, de: -6.36, ate: 6.36, e: 0.12, exterior: false, vaos: [
-    { tipo: 'passagem', c: -1.68, l: 0.8, z0: 0, z1: 2.1 },
+    { tipo: 'passagem', c: -1.68, l: 0.8, z0: 0, z1: 2.1, folha: { dobradica: -1, abre: 1 } },
     { tipo: 'passagem', c: 2.82, l: 2.24, z0: 0, z1: 2.4 },
   ] },
   { nome: 'Parede entre a cozinha e o hall', eixo: 'y', em: -3.48, de: -0.84, ate: 6.36, e: 0.12, exterior: false, vaos: [
-    { tipo: 'passagem', c: 0.7, l: 0.8, z0: 0, z1: 2.1 },
+    { tipo: 'passagem', c: 0.7, l: 0.8, z0: 0, z1: 2.1, folha: { dobradica: -1, abre: 1 } },
   ] },
   { nome: 'Parede do escritório', eixo: 'x', em: 2.24, de: -8.33, ate: -3.48, e: 0.12, exterior: false, vaos: [
-    { tipo: 'passagem', c: -4.78, l: 0.8, z0: 0, z1: 2.1 },
+    { tipo: 'passagem', c: -4.78, l: 0.8, z0: 0, z1: 2.1, folha: { dobradica: -1, abre: 1 } },
   ] },
   { nome: 'Parede do corredor', eixo: 'x', em: -0.84, de: -8.33, ate: 8.33, e: 0.12, exterior: false, vaos: [
-    { tipo: 'passagem', c: -6.76, l: 0.7, z0: 0, z1: 2.1 },
+    { tipo: 'passagem', c: -6.76, l: 0.7, z0: 0, z1: 2.1, folha: { dobradica: -1, abre: -1 } },
     { tipo: 'passagem', c: -4.37, l: 1.3, z0: 0, z1: 2.1 },
   ] },
   { nome: 'Parede da casa de banho', eixo: 'y', em: -5.22, de: -6.36, ate: -0.84, e: 0.12, exterior: false, vaos: [] },
   { nome: 'Parede do quarto 2', eixo: 'x', em: -2.52, de: -5.22, ate: 1.16, e: 0.12, exterior: false, vaos: [
-    { tipo: 'passagem', c: -1.45, l: 0.8, z0: 0, z1: 2.1 },
+    { tipo: 'passagem', c: -1.45, l: 0.8, z0: 0, z1: 2.1, folha: { dobradica: -1, abre: -1 } },
   ] },
 ];
 

@@ -18,6 +18,8 @@ const FUNCOES = {
   altura,
   triangular,
   rodarPara,
+  barraDaJanela,
+  folhaDeCorrer,
 };
 
 // em que ficheiro está cada função
@@ -32,7 +34,7 @@ const FICHEIROS = {
   'motor/espelho.js': [planoDoEspelho, matrizDeReflexao, camaraRefletida],
   'geometria/exterior.js': [terreno, ruas, predio, altura, triangular],
   'motor/fisica.js': [moverCorpo, resolverContactos, saidaDaCaixa, chocar, estilhacar, dividirTriangulos, aplicarCorpo],
-  'motor/mover.js': [levarNaMao, sitioPara, balanco],
+  'motor/mover.js': [levarNaMao, sitioPara, balanco, abrirOuFechar, moverVaos],
   'motor/luz.js': [descidaDoEstore, moverEstores],
 };
 const ficheiroDe = (f) => Object.keys(FICHEIROS).find((nome) => FICHEIROS[nome].includes(f)) || 'geometria/casa.js';
@@ -90,6 +92,12 @@ function codigoDeConstrucao(o) {
       '<p class="nota">Como reflete</p>' +
       [planoDoEspelho, matrizDeReflexao, camaraRefletida].map((f) => bloco(String(f), ficheiroDe(f))).join('') +
       bloco(FS_ESPELHO, ficheiroDe(planoDoEspelho));
+  if (o.abre)
+    html +=
+      '<p class="nota">Como abre e fecha</p>' +
+      [o.abre[1].tipo === 'janela' ? matrizDaFolhaDeCorrer : matrizDaFolha, suave, abrirOuFechar, moverVaos]
+        .map((f) => bloco(String(f), ficheiroDe(f)))
+        .join('');
   if (o.estore) html += [matrizEstore, moverEstores, descidaDoEstore].map((f) => bloco(String(f), ficheiroDe(f))).join('');
   if (o.corpo)
     html +=

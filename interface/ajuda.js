@@ -17,6 +17,7 @@ const BOTOES = [
   ['Nuvens', 'Tapam o sol e espalham a luz pelo céu.'],
   ['Exposição', 'Imagem mais clara ou mais escura, como numa máquina fotográfica.'],
   ['Estores', 'Automáticos, que descem quando bate muito sol no vidro, ou à mão. Um clique numa janela mostra a barra só dela.'],
+  ['Portas e janelas', 'Um clique abre ou fecha. As portas rodam na dobradiça e as janelas correm. Só se passa pelas que estão abertas.'],
   ['Gato', 'Mostra ou esconde o gato. Passeia ao acaso pela casa e senta-se onde houver sol no chão.'],
   [
     'Pegar e pousar',

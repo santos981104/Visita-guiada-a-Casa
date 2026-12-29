@@ -29,7 +29,11 @@ function reporDados() {
   for (const m in MATERIAIS) Object.assign(MATERIAIS[m], copia.MATERIAIS[m]);
   MOVEIS.splice(0, MOVEIS.length, ...copia.MOVEIS);
   CANDEEIROS.splice(0, CANDEEIROS.length, ...copia.CANDEEIROS);
-  for (const p of PAREDES) for (const v of p.vaos) v.descida = v.pedido = 0;
+  for (const p of PAREDES)
+    for (const v of p.vaos) {
+      v.descida = v.pedido = 0;
+      v.abertura = v.pedidoAbrir = v.tipo === 'passagem' ? 1 : 0; // portas interiores abertas, o resto fechado
+    }
 }
 
 const LADO_MAPA_SOL = 2048,
@@ -510,6 +514,7 @@ function desenhar(segundos) {
     if (sala) for (const p of [o, ...o.pecas]) p.sala = sala;
   }
   moverEstores(segundos, luz);
+  moverVaos(segundos);
   if (cena.pega && cena.pega.corpo) levarNaMao(cena.pega, segundos);
   moverCorpos(segundos);
   if (cena.mapaSol && (cena.mudou || estado.gato)) desenharMapaDoSol(luz);

@@ -82,7 +82,12 @@ function livre(x, y) {
   for (const p of PAREDES) {
     const [ao, atravessa] = p.eixo === 'x' ? [x, y] : [y, x];
     if (Math.abs(atravessa - p.em) > p.e / 2 + r || ao < p.de - r || ao > p.ate + r) continue;
-    const passa = p.vaos.some((v) => v.z0 < 0.1 && Math.abs(ao - v.c) < v.l / 2 - r * 0.7);
+    const passa = p.vaos.some((v) => {
+      if (v.z0 > 0.1) return false;
+      if (v.tipo === 'janela') return v.abertura > 0.6 && Math.abs(ao - (v.c + v.l / 4)) < v.l / 4 - r * 0.7; // só a metade que abriu
+      if (v.folha && v.abertura < 0.6) return false; // porta fechada
+      return Math.abs(ao - v.c) < v.l / 2 - r * 0.7;
+    });
     if (!passa) return false;
   }
   return !MOVEIS.some((m) => {

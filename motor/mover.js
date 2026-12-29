@@ -378,3 +378,34 @@ function largar(o) {
       acordar(q);
   arrumarNoFim();
 }
+
+// ---- portas e janelas ----
+
+// Um clique numa porta ou janela pede o contrário do que ela está a fazer
+function abrirOuFechar(o) {
+  const [, v] = o.abre;
+  v.pedidoAbrir = v.pedidoAbrir > 0.5 ? 0 : 1;
+}
+
+// Leva cada vão, aos poucos, até à abertura pedida (0 fechado, 1 aberto), num segundo.
+// A matriz de cada folha volta a calcular-se a partir da abertura, como a dos estores.
+function moverVaos(segundos) {
+  const mexeram = [];
+  for (const p of PAREDES)
+    for (const v of p.vaos) {
+      const falta = (v.pedidoAbrir || 0) - (v.abertura || 0);
+      if (!falta) continue;
+      v.abertura = (v.abertura || 0) + limitar(falta, -segundos, segundos);
+      mexeram.push(v);
+    }
+  if (!mexeram.length) return;
+  const salas = [];
+  for (const o of cena.objetos) {
+    if (!o.move || !mexeram.includes(o.abre[1])) continue;
+    const [p, v] = o.abre;
+    o.M = o.move(p, v, v.abertura);
+    if (v.abertura === v.pedidoAbrir) salas.push(o.sala); // parou: a sombra do candeeiro de teto volta a fazer-se
+  }
+  cena.mudou = true;
+  if (salas.length) atualizarLuzes(salas);
+}
