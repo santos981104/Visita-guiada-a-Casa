@@ -138,7 +138,6 @@ Neste trabalho usámos inteligência artificial para:
 
 ## Origem dos dados
 
-* A planta, os móveis e os candeeiros são os do repositório [CV---Casa-Virtual](https://github.com/joanampmendes/CV---Casa-Virtual).
 * Prédios e ruas: OpenStreetMap (© contribuidores do OpenStreetMap, licença ODbL).
 * Relevo do terreno: AWS Terrain Tiles.
 * Posição do sol: equações da NOAA. Nuvens: Kasten e Czeplak (1980).
