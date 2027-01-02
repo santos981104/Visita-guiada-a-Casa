@@ -9,7 +9,7 @@ Uma casa junto ao campus da UA, em Santiago, vista ao longo do dia. Para cada ma
 
 ## Vídeo
 
-[`video/Visita_guiada_a_Casa.mp4`](video/Visita_guiada_a_Casa.mp4) (5:45, sem som, 90 MB) percorre a casa e mostra, em cada divisão, um método com o código, a equação e o efeito na imagem. Se o GitHub não o mostrar na página, é preciso descarregá-lo.
+[`video/Visita_guiada_a_Casa.mp4`](video/Visita_guiada_a_Casa.mp4) (5:56, narrado e com legendas, 90 MB) percorre a casa e mostra, em cada divisão, um método com o código, a equação e o efeito na imagem. Se o GitHub não o mostrar na página, é preciso descarregá-lo.
 
 ## Abrir
 
@@ -127,6 +127,14 @@ Depois de mudar o código, correr `python juntar.py` para atualizar a versão nu
 ## Bibliotecas
 
 Nenhuma. Os shaders são GLSL e o resto é JavaScript com as funções do WebGL 2, que são as do OpenGL usado nos hands-on. As texturas são geradas por código.
+
+## Uso de IA
+
+Neste trabalho usámos inteligência artificial para:
+
+1. **Código:** escrita do código em JavaScript, GLSL e HTML.
+2. **Métodos:** apoio na compreensão dos métodos usados.
+3. **Vídeo:** edição do vídeo e introdução das legendas. As vozes são nossas.
 
 ## Origem dos dados
 
